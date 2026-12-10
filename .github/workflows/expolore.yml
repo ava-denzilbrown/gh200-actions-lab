@@ -1,0 +1,17 @@
+name: Explore
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Triggered on ${{ github.event_name }} in $GITHUB_REF!"
+          echo "Repository: $GITHUB_REPOSITORY"
