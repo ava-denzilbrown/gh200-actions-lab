@@ -1,0 +1,29 @@
+name: Workflow Structure
+
+on:
+  push:
+    branches:
+      - main
+
+env:
+
+jobs:
+  Env_Variables:
+    env:
+      JOB_NAME: "Env_Variables"
+    runs-on: ${{ vars.RUNNER_OS }}
+    steps:
+      - run: |
+          echo "Job Name: $JOB_NAME"
+          echo "Triggered on ${{ github.event_name }} in $GITHUB_REF!"
+          echo "Repository: $GITHUB_REPOSITORY"
+
+  Another_Job:
+    env:
+      JOB_NAME: "Another_Job"
+    runs-on: ${{ vars.RUNNER_OS }}
+    steps:
+      - run: |
+          echo "Job Name: $JOB_NAME"
+          echo "Triggered on ${{ github.event_name }} in $GITHUB_REF!"
+          echo "Repository: $GITHUB_REPOSITORY"
