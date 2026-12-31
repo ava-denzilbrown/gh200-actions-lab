@@ -5,6 +5,15 @@ on:
     branches:
       - main
 
+defaults:
+  run:
+    shell: bash # defaults to bash on Linux and MacOS, pwsh on Windows. Options: sh, bash, pwsh, cmd, python
+
+# Concurrency ensures that only one workflow run per branch is active at a time.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   Env_Variables:
     env:
@@ -16,12 +25,45 @@ jobs:
           echo "Triggered on ${{ github.event_name }} in $GITHUB_REF!"
           echo "Repository: $GITHUB_REPOSITORY"
 
-  Another_Job:
+  Default_Env_Variables_Job:
     env:
-      JOB_NAME: "Another_Job"
+      JOB_NAME: "Default_Env_Variables_Job"
     runs-on: ${{ vars.RUNNER_OS }}
     steps:
-      - run: |
-          echo "Job Name: $JOB_NAME"
-          echo "Triggered on ${{ github.event_name }} in $GITHUB_REF!"
+      - name: Show default environment variables
+        run: |
+          echo "Default environment variables are available to steps on the runner."
+          echo 'Bash expands $GITHUB_REPOSITORY, $GITHUB_REF, and $GITHUB_SHA in a run step:'
           echo "Repository: $GITHUB_REPOSITORY"
+          echo "Ref: $GITHUB_REF"
+          echo "SHA: $GITHUB_SHA"
+          echo "For an if condition, use the github context instead; GitHub evaluates it before the step runs."
+      - name: Show GitHub context in a condition
+        if: ${{ github.ref == 'refs/heads/main' }}
+        run: echo "The github.ref condition matched the main branch."
+
+  Workflow_Commands_Job:
+    runs-on: ${{ vars.RUNNER_OS }}
+    steps:
+      - id: commands
+        run: |
+          echo "Below is a warning"
+          echo "::warning::This is a warning message triggered by $GITHUB_ACTOR"
+          echo "::notice::This is an informational annotation"
+          echo "Debug messages require ACTIONS_STEP_DEBUG=true."
+          echo "::debug::This is a debug message"
+          echo "An error annotation alone does not fail the step."
+          echo "::error::This is an example error annotation"
+          echo "::add-mask::example-value"
+          echo "Masked example: example-value"
+          echo "::group::Collapsible log group"
+          echo "These messages appear inside the group."
+          echo "::endgroup::"
+          echo 'GITHUB_OUTPUT replaces deprecated set-output and shares a step output.'
+          echo "message=output-demo" >> "$GITHUB_OUTPUT"
+          echo 'GITHUB_ENV replaces disabled set-env and sets a variable for later steps.'
+          echo "DEMO_MESSAGE=env-demo" >> "$GITHUB_ENV"
+      - name: Use values from the previous step
+        run: |
+          echo "Step output: ${{ steps.commands.outputs.message }}"
+          echo "Environment variable: $DEMO_MESSAGE"
