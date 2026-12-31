@@ -87,3 +87,26 @@ jobs:
           echo "SHA: $GITHUB_SHA"
           echo "Job ID: $GITHUB_JOB"
           echo "Runner OS: $RUNNER_OS"
+  Service_Container_Job:
+    runs-on: ${{ vars.RUNNER_OS }}
+    container:
+      image: postgres:16
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Explain and test the PostgreSQL service
+        env:
+          PGPASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: |
+          echo "A service container runs alongside the job, for example to test against a database."
+          echo "GitHub creates it for this job and removes it when the job ends; it requires a Linux runner."
+          echo "The health check waits for PostgreSQL, and the job container connects using the service name."
+          psql --host=postgres --username=postgres --dbname=postgres --command="SELECT 'PostgreSQL is ready' AS status;"
