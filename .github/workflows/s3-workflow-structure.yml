@@ -1,4 +1,4 @@
-name: S3 Workflow Structure
+name: S3 - Workflow Structure
 # This workflow demonstrates the structure of a GitHub Actions workflow, including concurrency, defaults, environment variables, and job definitions.
 
 on: workflow_dispatch
