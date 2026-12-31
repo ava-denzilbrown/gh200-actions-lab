@@ -1,0 +1,27 @@
+name: S4 - Matrix Strategy Example
+# Strategy configures how a job runs, including options such as fail-fast and max-parallel.
+# Matrix is a strategy option that creates job variations; here, one runs for each Node.js version.
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [14, 16, 18]
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Install dependencies
+        run: npm install
+      - name: Run tests
+        run: npm test
+      - name: Show Node.js version
+        run: node -v

@@ -1,15 +1,19 @@
-name: Workflow Structure
+name: S3 Workflow Structure
+# This workflow demonstrates the structure of a GitHub Actions workflow, including concurrency, defaults, environment variables, and job definitions.
 
-on:
-  push:
-    branches:
-      - main
+on: workflow_dispatch
+#   push:
+#     branches:
+#       - main
 
 defaults:
   run:
     shell: bash # defaults to bash on Linux and MacOS, pwsh on Windows. Options: sh, bash, pwsh, cmd, python
 
 # Concurrency ensures that only one workflow run per branch is active at a time.
+# Use case: Prevent multiple workflow runs from executing concurrently on the same branch, ensuring only the latest run is active.
+# The concurrency group is defined by the workflow name and the branch reference.
+# This ensures that only one run per branch is active at a time, and any in-progress runs are canceled if a new run is triggered.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
