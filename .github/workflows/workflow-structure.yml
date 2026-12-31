@@ -108,5 +108,23 @@ jobs:
         run: |
           echo "A service container runs alongside the job, for example to test against a database."
           echo "GitHub creates it for this job and removes it when the job ends; it requires a Linux runner."
-          echo "The health check waits for PostgreSQL, and the job container connects using the service name."
+          echo "The health check waits for PostgreSQL to accept connections."
+          echo "Inside a job container, use the service label postgres as the hostname; no port mapping is needed."
           psql --host=postgres --username=postgres --dbname=postgres --command="SELECT 'PostgreSQL is ready' AS status;"
+  ServicePorts_HealthChecks_Options:
+    runs-on: ${{ vars.RUNNER_OS }}
+    services:
+      redis:
+        image: redis:latest
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Explain the runner-to-service connection
+        run: |
+          echo "When steps run directly on the runner, connect to the service at localhost:6379."
+          echo "The mapping 6379:6379 connects runner port 6379 to container port 6379."
