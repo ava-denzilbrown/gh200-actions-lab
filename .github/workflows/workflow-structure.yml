@@ -67,3 +67,23 @@ jobs:
         run: |
           echo "Step output: ${{ steps.commands.outputs.message }}"
           echo "Environment variable: $DEMO_MESSAGE"
+  Container_Job:
+    runs-on: ${{ vars.RUNNER_OS }}
+    container:
+      image: alpine:latest
+    defaults:
+      run:
+        shell: sh # Alpine has sh but not Bash by default.
+    steps:
+      - name: Run a command in the container
+        run: |
+          echo "Purpose: Run job steps in a consistent container environment."
+          echo "Use case: Test an application on Alpine without installing Alpine on the runner."
+          echo "Container jobs require a Linux runner with Docker."
+      - name: Show environment variables in the container
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Ref: $GITHUB_REF"
+          echo "SHA: $GITHUB_SHA"
+          echo "Job ID: $GITHUB_JOB"
+          echo "Runner OS: $RUNNER_OS"
